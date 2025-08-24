@@ -1,48 +1,72 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { FaRegThumbsUp, FaRegCommentDots, FaShare } from "react-icons/fa";
 import CommentModal from "./CommentModal";
 import ChatPopup from "./ChatPopup";
 import { useSession } from "next-auth/react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import axios from "axios";
+
+// Types
+interface Author {
+  id: string;
+  name: string;
+  image: string;
+}
+
+interface Like {
+  userId: string;
+}
+
+interface Comment {
+  id: string;
+  content: string;
+}
+
+interface Post {
+  id: string;
+  author: Author;
+  content: string;
+  image?: string;
+  createdAt: string;
+  likes: Like[];
+  comments: Comment[];
+}
 
 const PostCard: React.FC = () => {
   const { data: session } = useSession();
-  const [posts, setPosts] = useState<any[]>([]);
-  const [showModal, setShowModal] = useState<any | null>(null);
+  const [showModal, setShowModal] = useState<Post | null>(null);
   const [openChat, setOpenChat] = useState(false);
+  const queryClient = useQueryClient();
 
-  // Fetch posts
-  useEffect(() => {
-    const loadPosts = async () => {
-      const res = await fetch("/api/posts");
-      const data = await res.json();
-      setPosts(data);
-    };
-    loadPosts();
-  }, []);
+  // Fetch posts with auto refetch
+  const { data: posts = [] } = useQuery<Post[]>({
+    queryKey: ["posts"],
+    queryFn: async () => {
+      const res = await axios.get("/api/posts");
+      return res.data;
+    },
+    refetchInterval: 5000, // auto refresh every 5s
+  });
 
-  const toggleLike = async (postId: string) => {
-    if (!session?.user?.id) return; // must be logged in
- 
-    const res = await fetch("/api/likes", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ postId, userId: session.user.id }),
-    });
-    const { liked } = await res.json();
+  // Like mutation
+  const likeMutation = useMutation({
+    mutationFn: async (postId: string) => {
+      if (!session?.user?.id) return;
+      const res = await axios.post("/api/likes", {
+        postId,
+        userId: session.user.id,
+      });
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["posts"] }); // refresh posts
+    },
+  });
 
-    setPosts((prev) =>
-      prev.map((p) =>
-        p.id === postId
-          ? {
-              ...p,
-              likes: liked
-                ? [...p.likes, { userId: session.user.id }]
-                : p.likes.filter((l: any) => l.userId !== session.user.id),
-            }
-          : p
-      )
-    );
+  const toggleLike = (postId: string) => {
+    if (!session?.user?.id) return;
+    likeMutation.mutate(postId);
   };
 
   return (
@@ -83,7 +107,7 @@ const PostCard: React.FC = () => {
             <button
               className="flex items-center gap-1"
               onClick={() => toggleLike(post.id)}
-              disabled={!session?.user}
+              disabled={!session?.user || likeMutation.isPending}
             >
               <FaRegThumbsUp /> {post.likes.length} Like
             </button>
