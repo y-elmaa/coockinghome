@@ -32,12 +32,17 @@ interface Post {
   likes: Like[];
   comments: Comment[];
 }
-
+function getPrivateChannelId(user1: string, user2: string) {
+  return user1 < user2
+    ? `private-${user1}-${user2}`
+    : `private-${user2}-${user1}`;
+}
 const PostCard: React.FC = () => {
   const { data: session } = useSession();
   const [showModal, setShowModal] = useState<Post | null>(null);
   const [openChat, setOpenChat] = useState(false);
   const queryClient = useQueryClient();
+  const [chatUser, setChatUser] = useState<Author | null>(null);
 
   // Fetch posts with auto refetch
   const { data: posts = [] } = useQuery<Post[]>({
@@ -86,7 +91,8 @@ const PostCard: React.FC = () => {
             <div>
               <p
                 className="font-semibold cursor-pointer text-blue-600 hover:underline"
-                onClick={() => setOpenChat(true)}
+                onClick={() => setChatUser(prev => prev?.id === post.author.id ? null : post.author)}
+
               >
                 {post.author.name}
               </p>
@@ -130,13 +136,15 @@ const PostCard: React.FC = () => {
       )}
 
       {/* Chat Popup */}
-      {openChat && (
-        <ChatPopup
-          open={openChat}
-          onClose={() => setOpenChat(false)}
-          user={posts[0]?.author}
-        />
-      )}
+      
+      {chatUser && session?.user && (
+    <ChatPopup
+      open={!!chatUser}
+      onClose={() => setChatUser(null)}
+      user={chatUser}
+      channelId={getPrivateChannelId(session.user.id, chatUser.id)}
+    />
+  )}
     </>
   );
 };

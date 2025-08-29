@@ -55,7 +55,7 @@ model User {
   posts         Post[]    @relation("UserPosts")
   comments      Comment[]
   likes         Like[]
-
+ messages         Message[]
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
 
@@ -106,4 +106,21 @@ model Like {
   createdAt DateTime @default(now())
 
   @@unique([userId, postId]) // prevents a user liking the same post twice
+}
+model Channel {
+  id        String    @id @default(cuid())
+  name      String
+  messages  Message[]
+  createdAt DateTime  @default(now())
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  content   String
+  userId    String
+  channelId String
+  user      User     @relation(fields: [userId], references: [id])
+  channel   Channel  @relation(fields: [channelId], references: [id])
+
+  createdAt DateTime @default(now())
 }
