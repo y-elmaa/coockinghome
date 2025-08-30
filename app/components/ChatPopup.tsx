@@ -62,7 +62,7 @@ const ChatPopup: React.FC<ChatPopupProps> = ({ open, onClose, user, channelId })
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 20 }}
           transition={{ duration: 0.3 }}
-          className="fixed bottom-4 right-4 w-80 shadow-lg rounded-lg border border-gray-300 bg-base-100 z-50"
+          className="fixed bottom-4 right-4 w-80 shadow-lg rounded-lg  bg-base-100 z-50"
         >
           {/* Header */}
           <div className="flex justify-between items-center bg-blue-600 text-white px-3 py-2 rounded-t-lg">
