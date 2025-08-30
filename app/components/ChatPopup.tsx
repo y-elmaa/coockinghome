@@ -62,7 +62,7 @@ const ChatPopup: React.FC<ChatPopupProps> = ({ open, onClose, user, channelId })
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 20 }}
           transition={{ duration: 0.3 }}
-          className="fixed bottom-4 right-4 w-80 shadow-lg rounded-lg border border-gray-300 bg-white z-50"
+          className="fixed bottom-4 right-4 w-80 shadow-lg rounded-lg border border-gray-300 bg-base-100 z-50"
         >
           {/* Header */}
           <div className="flex justify-between items-center bg-blue-600 text-white px-3 py-2 rounded-t-lg">
@@ -76,7 +76,7 @@ const ChatPopup: React.FC<ChatPopupProps> = ({ open, onClose, user, channelId })
               <div key={msg.id} className={msg.userId === user.id ? "text-right" : ""}>
                 <span
                   className={`px-2 py-1 rounded inline-block ${
-                    msg.userId === user.id ? "bg-blue-500 text-white" : "bg-gray-300"
+                    msg.userId === user.id ? "bg-blue-500 text-white" : "bg-gray-900"
                   }`}
                 >
                   {msg.content}
